@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Россильбер | LinkedIn Hunter Strike</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans p-6 md:p-12 min-h-screen flex flex-col">
+  <div class="max-w-6xl mx-auto bg-white p-8 rounded-xl shadow-lg border border-gray-200 flex-grow w-full">
+    <div class="mb-8 border-b border-gray-200 pb-4">
+      <h1 class="text-4xl font-extrabold text-indigo-800 tracking-wider uppercase mb-1">Россильбер</h1>
+      <p class="text-xl font-bold text-gray-600 uppercase tracking-wide">HUNTER STRIKE | Точечный хантинг экспертов</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+      <div class="bg-gray-50 p-6 rounded-lg border border-gray-200 flex flex-col gap-5">
+        <h2 class="text-lg font-bold text-gray-700 border-b pb-2">Параметры поиска</h2>
+
+        <label class="block">
+          <span class="font-semibold text-gray-700">Страна</span>
+          <select id="country" class="mt-1 w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+            <option value="">Все страны</option>
+            <option>United States</option><option>United Kingdom</option><option>Germany</option><option>France</option>
+            <option>Canada</option><option>UAE</option><option>Singapore</option><option>Poland</option>
+            <option>Netherlands</option><option>Australia</option><option>Россия</option><option>Казахстан</option>
+            <option>Другое (введите в поле локации)</option>
+          </select>
+        </label>
+
+        <label class="block">
+          <span class="font-semibold text-gray-700">Должность / роль</span>
+          <input id="title" type="text" placeholder="Например: Reservoir Engineer OR Geomechanics Specialist" class="mt-1 w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+        </label>
+
+        <label class="inline-flex items-center gap-3">
+          <input id="similarJobs" type="checkbox" class="h-5 w-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />
+          <span class="text-gray-700">Добавить похожие названия ролей автоматически</span>
+        </label>
+
+        <label class="block">
+          <span class="font-semibold text-gray-700">Местоположение / ключевые слова для включения</span>
+          <input id="includeKeywords" type="text" placeholder="London, Paris, Offshore Drilling, Subsurface" class="mt-1 w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+        </label>
+
+        <label class="block">
+          <span class="font-semibold text-gray-700">Ключевые слова для исключения</span>
+          <input id="excludeKeywords" type="text" placeholder="intern, junior, assistant" class="mt-1 w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+        </label>
+
+        <label class="block">
+          <span class="font-semibold text-gray-700">Образование</span>
+          <select id="education" class="mt-1 w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+            <option value="">Все кандидаты</option>
+            <option value='("MSc" OR "Master" OR "магистр")'>Магистр</option>
+            <option value='("PhD" OR "Doctorate" OR "кандидат наук")'>PhD / Доктор</option>
+            <option value='("MBA")'>MBA</option>
+            <option value='("BSc" OR "Bachelor" OR "бакалавр")'>Бакалавр</option>
+          </select>
+        </label>
+
+        <label class="block">
+          <span class="font-semibold text-gray-700">Нынешний работодатель</span>
+          <input id="currentEmployer" type="text" placeholder="Например: Schlumberger" class="mt-1 w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+        </label>
+      </div>
+
+      <div class="flex flex-col gap-5">
+        <h2 class="text-lg font-bold text-gray-700 border-b pb-2">Запуск поиска</h2>
+
+        <div class="bg-blue-50 p-6 rounded-lg border border-blue-200">
+          <h3 class="text-lg font-bold text-blue-800 mb-2">Как использовать</h3>
+          <p class="text-gray-700 text-sm">Заполните параметры и нажмите «Перейти к поиску». Инструмент отправит вас в Google с готовым X-Ray запросом по профилям LinkedIn.</p>
+        </div>
+
+        <button id="searchBtn" class="bg-gray-800 text-white px-4 py-4 rounded-lg font-bold hover:bg-gray-900 transition text-center shadow">🔎 Перейти к поиску</button>
+      </div>
+    </div>
+
+    <div class="mt-8 text-right text-xs text-gray-400">разработал Патрушев Е.</div>
+  </div>
+
+  <script>
+    const titleSynonyms = {
+      'reservoir engineer': ['subsurface engineer', 'petroleum engineer', 'production geologist'],
+      'data scientist': ['machine learning engineer', 'ml scientist', 'ai researcher'],
+      'frontend developer': ['front-end engineer', 'ui engineer', 'javascript developer'],
+      'backend developer': ['back-end engineer', 'software engineer', 'api developer'],
+      'devops': ['site reliability engineer', 'platform engineer', 'sre'],
+      'geomechanics specialist': ['rock mechanics engineer', 'geomechanics engineer']
+    };
+
+    const els = {
+      country: document.getElementById('country'),
+      title: document.getElementById('title'),
+      similarJobs: document.getElementById('similarJobs'),
+      includeKeywords: document.getElementById('includeKeywords'),
+      excludeKeywords: document.getElementById('excludeKeywords'),
+      education: document.getElementById('education'),
+      currentEmployer: document.getElementById('currentEmployer'),
+      searchBtn: document.getElementById('searchBtn')
+    };
+
+    const tokenize = (text) => text.split(',').map(t => t.trim()).filter(Boolean);
+    const quoteIfNeeded = (token) => token.includes('"') ? token : (token.includes(' ') ? `"${token}"` : token);
+
+    function buildQuery() {
+      const blocks = ['site:linkedin.com/in OR site:linkedin.com/pub'];
+      const title = els.title.value.trim();
+
+      if (title) {
+        const titleTerms = [title];
+        const lowerTitle = title.toLowerCase();
+
+        if (els.similarJobs.checked) {
+          for (const [key, synonyms] of Object.entries(titleSynonyms)) {
+            if (lowerTitle.includes(key)) titleTerms.push(...synonyms);
+          }
+        }
+
+        blocks.push(`(${Array.from(new Set(titleTerms)).map(quoteIfNeeded).join(' OR ')})`);
+      }
+
+      const include = tokenize(els.includeKeywords.value);
+      if (include.length) blocks.push(`(${include.map(quoteIfNeeded).join(' OR ')})`);
+      if (els.country.value) blocks.push(quoteIfNeeded(els.country.value));
+      if (els.education.value) blocks.push(els.education.value);
+      if (els.currentEmployer.value.trim()) blocks.push(`("${els.currentEmployer.value.trim()}")`);
+      tokenize(els.excludeKeywords.value).forEach(term => blocks.push(`-${quoteIfNeeded(term)}`));
+
+      return blocks.join(' ');
+    }
+
+    function googleUrlForQuery(query) {
+      return `https://www.google.com/search?q=${encodeURIComponent(query)}&num=100`;
+    }
+
+    els.searchBtn.addEventListener('click', () => {
+      const query = buildQuery();
+      window.open(googleUrlForQuery(query), '_blank', 'noopener');
+    });
+  </script>
+</body>
+</html>
